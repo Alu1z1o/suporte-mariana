@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Suporte da Mariana • Maragogi Beach Club</title>
+  <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/15wqfJQwAgMOX2AzONspOk8JAeNwP8m4I">
+  <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/15wqfJQwAgMOX2AzONspOk8JAeNwP8m4I">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #0b141a;
+      --bg-header: #202c33;
+      --bg-input-bar: #202c33;
+      --bg-input: #2a3942;
+      --bubble-bot: #202c33;
+      --bubble-user: #005c4b;
+      --text-primary: #e9edef;
+      --text-secondary: #8696a0;
+      --accent: #00a884;
+      --accent-hover: #06cf9c;
+      --danger: #f15c6d;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    html, body, div, header, main, footer, button, textarea, p, h1, img, span, audio, svg {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #060a0d;
+      color: var(--text-primary);
+      overflow: hidden;
+    }
+
+    .shell {
+      display: flex;
+      justify-content: center;
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+    }
+
+    .chat-container {
+      width: 100%;
+      max-width: 780px;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-app);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      position: relative;
+    }
+
+    .chat-header {
+      height: 64px;
+      background: var(--bg-header);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .contact-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #111b21;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .contact-text h1 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .contact-text p {
+      font-size: 12px;
+      color: var(--accent);
+      margin-top: 1px;
+    }
+
+    .contact-text p.typing {
+      color: #25d366;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-family: inherit;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    .messages::-webkit-scrollbar { width: 6px; }
+    .messages::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 99px;
+    }
+
+    .date-pill {
+      align-self: center;
+      background: #182229;
+      color: var(--text-secondary);
+      font-size: 11px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 82%;
+    }
+
+    .msg-row.bot { align-self: flex-start; }
+    .msg-row.user { align-self: flex-end; }
+
+    .bubble {
+      padding: 9px 12px 6px;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+      position: relative;
+    }
+
+    .msg-row.bot .bubble {
+      background: var(--bubble-bot);
+      border-top-left-radius: 2px;
+    }
+
+    .msg-row.user .bubble {
+      background: var(--bubble-user);
+      border-top-right-radius: 2px;
+    }
+
+    .bubble audio {
+      width: 240px;
+      max-width: 100%;
+      height: 36px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .meta {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      color: rgba(233, 237, 239, 0.6);
+      margin-top: 4px;
+    }
+
+    .confirm-card {
+      margin-top: 8px;
+      background: #182229;
+      border: 1px solid rgba(0, 168, 132, 0.35);
+      border-radius: 10px;
+      overflow: hidden;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .confirm-body {
+      padding: 12px;
+      font-size: 12.5px;
+      color: var(--text-primary);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .confirm-body div {
+      margin-bottom: 6px;
+    }
+    .confirm-body div:last-child { margin-bottom: 0; }
+    .confirm-label {
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .confirm-buttons {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .wa-btn {
+      width: 100%;
+      padding: 11px 14px;
+      background: transparent;
+      border: none;
+      border-top: 1px solid var(--border);
+      color: #53bdeb;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s;
+    }
+
+    .wa-btn:first-child { border-top: none; }
+    .wa-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.05); }
+    .wa-btn.primary { color: #00d9a6; }
+    .wa-btn.secondary { color: #f1b55c; }
+    .wa-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .typing-dots {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px 2px;
+    }
+    .typing-dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-secondary);
+      animation: bounce 1.3s infinite ease-in-out;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.7); opacity: 0.5; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    .input-bar {
+      background: var(--bg-input-bar);
+      padding: 10px 14px;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .text-box {
+      flex: 1;
+      background: var(--bg-input);
+      border-radius: 22px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+    }
+
+    .text-box textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-family: inherit;
+      resize: none;
+      outline: none;
+      max-height: 110px;
+      line-height: 1.4;
+    }
+
+    .text-box textarea::placeholder {
+      color: var(--text-secondary);
+    }
+
+    .circle-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: #0b141a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s, transform 0.12s;
+    }
+
+    .circle-btn:hover { background: var(--accent-hover); }
+    .circle-btn:active { transform: scale(0.94); }
+    .circle-btn.danger {
+      background: rgba(241, 92, 109, 0.18);
+      color: var(--danger);
+    }
+
+    .recording-bar {
+      display: none;
+      flex: 1;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-input);
+      border-radius: 22px;
+      padding: 8px 16px;
+      height: 44px;
+    }
+
+    .recording-bar.active { display: flex; }
+
+    .rec-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rec-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--danger);
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="chat-container">
+      <header class="chat-header">
+        <div class="contact-info">
+          <img
+            src="https://lh3.googleusercontent.com/d/15wqfJQwAgMOX2AzONspOk8JAeNwP8m4I"
+            alt="Suporte da Mariana"
+            class="avatar"
+          >
+          <div class="contact-text">
+            <h1>Suporte da Mariana</h1>
+            <p id="statusText">Online</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" onclick="novaConversa()">Nova conversa</button>
+        </div>
+      </header>
+
+      <main class="messages" id="messages">
+        <div class="date-pill">Hoje</div>
+      </main>
+
+      <footer class="input-bar">
+        <div class="text-box" id="textBox">
+          <textarea
+            id="msgInput"
+            rows="1"
+            placeholder="Digite ou grave um áudio..."
+            oninput="aoDigitar(this)"
+            onkeydown="aoPressionarTecla(event)"
+          ></textarea>
+        </div>
+
+        <div class="recording-bar" id="recordingBar">
+          <div class="rec-status">
+            <span class="rec-dot"></span>
+            <span id="recTimer">00:00</span>
+            <span style="color:var(--text-secondary);font-size:12px;">Gravando áudio...</span>
+          </div>
+        </div>
+
+        <button class="circle-btn danger hidden" id="btnCancelRec" title="Cancelar áudio" onclick="cancelarGravacao()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14H6L5 6"></path>
+            <path d="M10 11v6"></path>
+            <path d="M14 11v6"></path>
+          </svg>
+        </button>
+
+        <button class="circle-btn" id="btnMic" title="Gravar áudio" onclick="iniciarGravacao()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="23"></line>
+            <line x1="8" y1="23" x2="16" y2="23"></line>
+          </svg>
+        </button>
+
+        <button class="circle-btn hidden" id="btnSend" title="Enviar" onclick="acaoEnviar()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    // URL de implantação do Apps Script (Code.gs) do Agente de Suporte da Mariana
+    const API_URL = "https://script.google.com/macros/s/AKfycbyO4-sj3mm8YMSLeaHozQk0VVPcgNm5-iWRVGuw9jOJaVNwojr1xMo4a6gSVpUNzy6E/exec";
+
+    let historico = [];
+    let processando = false;
+
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let gravando = false;
+    let timerInterval = null;
+    let segundosGravados = 0;
+    let streamAtivo = null;
+    let canceladoManual = false;
+    let mimeSelecionado = '';
+
+    const messagesEl = document.getElementById('messages');
+    const inputEl = document.getElementById('msgInput');
+    const statusEl = document.getElementById('statusText');
+    const btnMic = document.getElementById('btnMic');
+    const btnSend = document.getElementById('btnSend');
+    const btnCancelRec = document.getElementById('btnCancelRec');
+    const textBox = document.getElementById('textBox');
+    const recordingBar = document.getElementById('recordingBar');
+    const recTimer = document.getElementById('recTimer');
+
+    // Usa text/plain para evitar bloqueio de CORS (OPTIONS preflight) no Apps Script
+    async function chamarApi(payload) {
+      const resp = await fetch(API_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const text = await resp.text();
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        throw new Error('Resposta inválida do servidor (HTTP ' + resp.status + '). Confira se a implantação do Apps Script está atualizada e com acesso "Qualquer pessoa".');
+      }
+    }
+
+    function horaAtual() {
+      const now = new Date();
+      return String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    }
+
+    function rolarParaBaixo() {
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function adicionarMensagem(role, texto, opcoes = {}) {
+      const row = document.createElement('div');
+      row.className = 'msg-row ' + role;
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+
+      if (opcoes.audioUrl) {
+        const audio = document.createElement('audio');
+        audio.controls = true;
+        audio.src = opcoes.audioUrl;
+        bubble.appendChild(audio);
+      }
+
+      if (texto) {
+        const p = document.createElement('div');
+        p.textContent = texto;
+        bubble.appendChild(p);
+      }
+
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.textContent = horaAtual() + (role === 'user' ? ' ✓✓' : '');
+      bubble.appendChild(meta);
+
+      row.appendChild(bubble);
+
+      if (opcoes.confirmacao && opcoes.confirmacao.dados_chamado) {
+        const d = opcoes.confirmacao.dados_chamado;
+        const card = document.createElement('div');
+        card.className = 'confirm-card';
+
+        card.innerHTML = `
+          <div class="confirm-body">
+            <div>
+              <span class="confirm-label">Problema relatado</span>
+              ${esc(d.problema_relatado)}
+            </div>
+            <div>
+              <span class="confirm-label">Nova regra para a Mariana</span>
+              ${esc(d.regra_formatada)}
+            </div>
+          </div>
+          <div class="confirm-buttons">
+            <button class="wa-btn primary">Sim, confirmar e enviar para o Kanban</button>
+            <button class="wa-btn secondary">Não, quero ajustar</button>
+          </div>
+        `;
+
+        const botoes = card.querySelectorAll('button');
+        const btnConfirmar = botoes[0];
+        const btnAjustar = botoes[1];
+
+        btnConfirmar.addEventListener('click', () => {
+          btnConfirmar.disabled = true;
+          btnAjustar.disabled = true;
+          btnConfirmar.textContent = 'Enviando para o Kanban...';
+          confirmarChamado(d, btnConfirmar, btnAjustar);
+        });
+
+        btnAjustar.addEventListener('click', () => {
+          btnConfirmar.disabled = true;
+          btnAjustar.disabled = true;
+          enviarTextoDirecto('Não, quero ajustar essa regra.');
+        });
+
+        row.appendChild(card);
+      }
+
+      messagesEl.appendChild(row);
+      rolarParaBaixo();
+      return row;
+    }
+
+    function mostrarDigitando(ativo) {
+      let el = document.getElementById('typingIndicator');
+      if (ativo) {
+        statusEl.textContent = 'digitando...';
+        statusEl.className = 'typing';
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'typingIndicator';
+          el.className = 'msg-row bot';
+          el.innerHTML = `
+            <div class="bubble">
+              <div class="typing-dots"><span></span><span></span><span></span></div>
+            </div>
+          `;
+          messagesEl.appendChild(el);
+          rolarParaBaixo();
+        }
+      } else {
+        statusEl.textContent = 'Online';
+        statusEl.className = '';
+        if (el) el.remove();
+      }
+    }
+
+    function aoDigitar(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 110) + 'px';
+      const temTexto = el.value.trim().length > 0;
+      if (!gravando) {
+        btnMic.classList.toggle('hidden', temTexto);
+        btnSend.classList.toggle('hidden', !temTexto);
+      }
+    }
+
+    function aoPressionarTecla(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        acaoEnviar();
+      }
+    }
+
+    function acaoEnviar() {
+      if (gravando) {
+        finalizarGravacaoEEnviar();
+      } else {
+        const txt = inputEl.value.trim();
+        if (!txt || processando) return;
+        inputEl.value = '';
+        inputEl.style.height = 'auto';
+        aoDigitar(inputEl);
+        enviarTextoDirecto(txt);
+      }
+    }
+
+    async function enviarTextoDirecto(texto) {
+      if (processando) return;
+      processando = true;
+      adicionarMensagem('user', texto);
+      mostrarDigitando(true);
+
+      try {
+        const res = await chamarApi({
+          acao: 'processar_mensagem',
+          historico: historico,
+          texto: texto
+        });
+
+        mostrarDigitando(false);
+        processando = false;
+
+        if (!res || !res.ok) {
+          adicionarMensagem('bot', 'Tive um erro ao processar: ' + (res && res.erro ? res.erro : 'tente novamente.'));
+          return;
+        }
+
+        historico.push({ role: 'user', text: texto });
+        historico.push({ role: 'model', text: res.resposta });
+
+        adicionarMensagem('bot', res.resposta, {
+          confirmacao: res.pronto_para_confirmar ? res : null
+        });
+      } catch (err) {
+        mostrarDigitando(false);
+        processando = false;
+        adicionarMensagem('bot', 'Erro de conexão: ' + (err.message || 'tente novamente.'));
+      }
+    }
+
+    async function confirmarChamado(dados, btnEl, btnAjustar) {
+      try {
+        const res = await chamarApi({
+          acao: 'enviar_kanban',
+          relator: 'Recepção',
+          problema_relatado: dados.problema_relatado,
+          comportamento_desejado: dados.comportamento_desejado,
+          regra_formatada: dados.regra_formatada
+        });
+
+        if (!res || !res.ok) {
+          btnEl.disabled = false;
+          btnAjustar.disabled = false;
+          btnEl.textContent = 'Tentar enviar novamente';
+          adicionarMensagem('bot', 'Não consegui enviar para o Kanban: ' + (res && res.erro ? res.erro : 'verifique a URL do webhook.'));
+          return;
+        }
+
+        btnEl.textContent = 'Enviado para o Kanban ✓';
+        adicionarMensagem(
+          'bot',
+          `Perfeito! Chamado ${res.id_chamado} criado na coluna "Problemas Relatados" do Kanban para aprovação.\n\nSe quiser relatar outro problema da Mariana, é só me mandar mensagem ou áudio.`
+        );
+        historico = [];
+      } catch (err) {
+        btnEl.disabled = false;
+        btnAjustar.disabled = false;
+        btnEl.textContent = 'Tentar enviar novamente';
+        adicionarMensagem('bot', 'Erro ao enviar para o Kanban: ' + (err.message || 'tente novamente.'));
+      }
+    }
+
+    function obterMimeTypeSuportado() {
+      const tipos = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/ogg', 'audio/mp4'];
+      if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return '';
+      return tipos.find(t => MediaRecorder.isTypeSupported(t)) || '';
+    }
+
+    async function iniciarGravacao() {
+      if (processando) return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        adicionarMensagem('bot', 'Seu navegador não liberou gravação de áudio neste endereço. Confira se a página está aberta em HTTPS.');
+        return;
+      }
+
+      try {
+        streamAtivo = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (err) {
+        adicionarMensagem(
+          'bot',
+          'Não consegui acessar o microfone. Clique no cadeado ao lado do endereço e permita o uso do microfone.'
+        );
+        return;
+      }
+
+      audioChunks = [];
+      canceladoManual = false;
+      mimeSelecionado = obterMimeTypeSuportado();
+
+      try {
+        const opcoes = { audioBitsPerSecond: 32000 };
+        if (mimeSelecionado) opcoes.mimeType = mimeSelecionado;
+        mediaRecorder = new MediaRecorder(streamAtivo, opcoes);
+      } catch (e) {
+        mediaRecorder = new MediaRecorder(streamAtivo);
+      }
+
+      mediaRecorder.ondataavailable = e => {
+        if (e.data && e.data.size > 0) audioChunks.push(e.data);
+      };
+
+      mediaRecorder.onstop = () => {
+        if (streamAtivo) {
+          streamAtivo.getTracks().forEach(t => t.stop());
+          streamAtivo = null;
+        }
+        clearInterval(timerInterval);
+        if (canceladoManual) return;
+
+        const tipoBruto = (mediaRecorder && mediaRecorder.mimeType) || mimeSelecionado || 'audio/webm';
+        const tipoLimpo = tipoBruto.split(';')[0].trim() || 'audio/webm';
+        const blob = new Blob(audioChunks, { type: tipoLimpo });
+
+        if (!blob.size) {
+          adicionarMensagem('bot', 'O áudio ficou vazio. Tente segurar/gravar por pelo menos 1 segundo.');
+          return;
+        }
+
+        const audioUrl = URL.createObjectURL(blob);
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const base64 = reader.result.split(',')[1];
+          enviarAudio(base64, tipoLimpo, audioUrl);
+        };
+        reader.readAsDataURL(blob);
+      };
+
+      mediaRecorder.start();
+      gravando = true;
+      segundosGravados = 0;
+      recTimer.textContent = '00:00';
+      timerInterval = setInterval(() => {
+        segundosGravados++;
+        const m = String(Math.floor(segundosGravados / 60)).padStart(2, '0');
+        const s = String(segundosGravados % 60).padStart(2, '0');
+        recTimer.textContent = `${m}:${s}`;
+      }, 1000);
+
+      textBox.classList.add('hidden');
+      recordingBar.classList.add('active');
+      btnCancelRec.classList.remove('hidden');
+      btnMic.classList.add('hidden');
+      btnSend.classList.remove('hidden');
+    }
+
+    function restaurarBarraTexto() {
+      gravando = false;
+      textBox.classList.remove('hidden');
+      recordingBar.classList.remove('active');
+      btnCancelRec.classList.add('hidden');
+      aoDigitar(inputEl);
+    }
+
+    function cancelarGravacao() {
+      canceladoManual = true;
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      } else if (streamAtivo) {
+        streamAtivo.getTracks().forEach(t => t.stop());
+        streamAtivo = null;
+      }
+      clearInterval(timerInterval);
+      restaurarBarraTexto();
+    }
+
+    function finalizarGravacaoEEnviar() {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+      restaurarBarraTexto();
+    }
+
+    async function enviarAudio(base64, mimeType, audioUrl) {
+      if (processando) return;
+      processando = true;
+      adicionarMensagem('user', '', { audioUrl: audioUrl });
+      mostrarDigitando(true);
+
+      try {
+        const res = await chamarApi({
+          acao: 'processar_mensagem',
+          historico: historico,
+          audioBase64: base64,
+          audioMimeType: mimeType
+        });
+
+        mostrarDigitando(false);
+        processando = false;
+
+        if (!res || !res.ok) {
+          adicionarMensagem('bot', 'Não consegui entender o áudio: ' + (res && res.erro ? res.erro : 'tente novamente.'));
+          return;
+        }
+
+        historico.push({
+          role: 'user',
+          text: res.transcricao ? '[Áudio do usuário]: ' + res.transcricao : '[Áudio enviado pelo usuário]'
+        });
+        historico.push({ role: 'model', text: res.resposta });
+
+        adicionarMensagem('bot', res.resposta, {
+          confirmacao: res.pronto_para_confirmar ? res : null
+        });
+      } catch (err) {
+        mostrarDigitando(false);
+        processando = false;
+        adicionarMensagem('bot', 'Erro ao enviar áudio: ' + (err.message || 'tente novamente.'));
+      }
+    }
+
+    function novaConversa() {
+      if (gravando) cancelarGravacao();
+      historico = [];
+      messagesEl.innerHTML = '<div class="date-pill">Hoje</div>';
+      boasVindas();
+    }
+
+    function boasVindas() {
+      const msg = 'Olá! Sou o agente de suporte da Mariana.\n\nMe explica por texto ou áudio: qual foi o problema ou comportamento da Mariana que você quer corrigir?';
+      historico.push({ role: 'model', text: msg });
+      adicionarMensagem('bot', msg);
+    }
+
+    boasVindas();
+  </script>
+</body>
+</html>
